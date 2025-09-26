@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phoenix Homes | Holiday Tracker</title>
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✈️</text></svg>">
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjoiUGhvZW5peCBIb21lcyBIb2xpZGF5IFRyYWNrZXIiLCJzaG9ydF9uYW1lIjoiUGhvZW5peCBIb21lcyIsImRlc2NyaXB0aW9uIjoiQSBzaW1wbGUgaG9saWRheSB0cmFja2VyIGFwcGxpY2F0aW9uLiIsImljb25zIjpbeyJzcmMiOiJkYXRhOmltYWdlL3N2Zyt4bWw7YmFzZTY0LFBITjJaeVFGZFd4dWN6MGloSFIwY0RvdkwzZDNkeTUzTXk1dmNtY3ZNakF3TUM5emRtY25JR0pwYld3OUlqRXdNUVVpSUdacGJHdzlJbUpzWVdObElqNDhabUZ0YVd4NVBTSXlJREU0TDJOeVpXUmxiblJwWVd4elBTSU1FVEk0TDNScGRHeGxhV05wZEhsSlpXNW5lSFJ2Y21VOUlpUXVJR0Z6WlhKcFlXd2lQanh6WldGeVpYTXVJR0YwWlVOdmJuUmxiblJ6UGp3dlBqd3ZMejQ4TDNSbGVIUStQR1JsWm5NK1BIQmhkR2crUEhSbGVIUStQQzkwWlhoMFBqeDBaWGgwUGc9PSIsInR5cGUiOiJpbWFnZS9zdmcreG1sIiwic2l6ZXMiOiIxOTIgeCAxOTIgMjU2eDI1NiA1MTJ4NTEyIn1dLCJzdGFydF91cmwiOiIuIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJ0aGVtZV9jb2xvciI6IiM0ZjQ2ZTUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiI2YxZjVmOSJ9">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- External Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen">
+    <div id="app-background"></div>
+    
+    <!-- Login View -->
+    <div id="login-view" class="fixed inset-0 flex items-center justify-center z-50 p-4">
+        <div class="w-full max-w-4xl">
+            <div class="flex justify-center mb-8">
+                <img id="login-logo-display" src="" alt="Logo" class="h-12 w-auto hidden">
+            </div>
+            <div class="grid md:grid-cols-2 gap-8 login-grid">
+                <!-- Admin Login Panel -->
+                <div class="card p-8 text-center flex flex-col justify-center">
+                    <h2 class="text-2xl font-bold mb-2">Admin Login</h2>
+                    <p class="text-sm mb-6" style="color: var(--text-secondary);">Access the dashboard</p>
+                    <form id="login-form">
+                        <div class="space-y-4 text-left">
+                            <div>
+                                <label for="email" class="block text-sm font-medium" style="color: var(--text-secondary);">Email Address</label>
+                                <input type="email" id="email" required class="mt-1 block w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);">
+                            </div>
+                            <div>
+                                <label for="password" class="block text-sm font-medium" style="color: var(--text-secondary);">Password</label>
+                                <input type="password" id="password" required class="mt-1 block w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);">
+                            </div>
+                        </div>
+                        <p id="login-error" class="text-red-500 text-sm mt-4 text-center hidden"></p>
+                        <div class="mt-6">
+                            <button type="submit" class="w-full py-2.5 px-4 rounded-full text-sm font-semibold text-white transition disabled:opacity-50" style="background: var(--accent-gradient);">Login</button>
+                        </div>
+                    </form>
+                </div>
+                <!-- Public Request Panel -->
+                <div class="card p-8 text-center flex flex-col justify-center items-center">
+                     <div class="p-4 rounded-full mb-4" style="background-color: var(--text-sidebar-active-bg);">
+                        <i data-lucide="send" class="w-8 h-8" style="color: var(--accent-color);"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-2">Submit a Request</h2>
+                    <p class="text-sm mb-6" style="color: var(--text-secondary);">Need to book time off? Submit your holiday request here.</p>
+                    <button id="show-public-request-btn" class="w-full py-2.5 px-4 rounded-full text-sm font-semibold transition" style="color: var(--accent-color); background-color: var(--text-sidebar-active-bg);">
+                        <span id="public-request-btn-text">Request Holiday</span>
+                        <span id="public-request-loader" class="hidden">Loading...</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Main App View -->
+    <div id="app" class="relative hidden">
+        <!-- Sidebar Navigation (Desktop) -->
+        <nav id="sidebar" class="fixed top-4 left-4 h-[calc(100vh-2rem)] p-4 hidden sm:flex flex-col overflow-visible floating-bar z-40">
+            <div class="flex items-center justify-center h-16 flex-shrink-0">
+                 <img id="logo-display" src="" alt="Logo" class="h-10 w-auto hidden">
+            </div>
+            <ul id="nav-list" class="space-y-2 flex-1 flex flex-col justify-center">
+                <li><a href="#" id="nav-dashboard" class="sidebar-link"><i data-lucide="layout-dashboard" class="w-5 h-5 flex-shrink-0"></i><span class="tooltip">Dashboard</span></a></li>
+                <li><a href="#" id="nav-all-holidays" class="sidebar-link"><i data-lucide="calendar-days" class="w-5 h-5 flex-shrink-0"></i><span class="tooltip">All Holidays</span></a></li>
+                <li><a href="#" id="nav-calendar" class="sidebar-link"><i data-lucide="calendar" class="w-5 h-5 flex-shrink-0"></i><span class="tooltip">Calendar</span></a></li>
+                <li><a href="#" id="nav-employees" class="sidebar-link"><i data-lucide="users" class="w-5 h-5 flex-shrink-0"></i><span class="tooltip">Employees</span></a></li>
+            </ul>
+            <div>
+                <a href="#" id="nav-settings" class="sidebar-link"><i data-lucide="settings" class="w-5 h-5 flex-shrink-0"></i><span class="tooltip">Settings</span></a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div id="main-content" class="flex-1 sm:ml-[104px] p-4 sm:p-6 h-screen overflow-y-auto custom-scrollbar pb-28 sm:pb-6">
+            <header class="p-2 flex justify-between items-center fixed top-4 right-4 left-4 sm:left-auto z-30 floating-bar">
+                <div class="sm:hidden">
+                    <img id="mobile-logo-display" src="" alt="Logo" class="h-8 w-auto hidden">
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="relative hidden sm:block"><i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"></i><input type="text" id="global-search" placeholder="Search... (Ctrl+K)" class="pl-10 pr-4 py-2 rounded-full border focus:outline-none focus:ring-2" style="background-color: var(--bg-tertiary); border-color: var(--border-primary); --tw-ring-color: var(--accent-color);"></div>
+                    <button id="add-leave-btn" class="flex items-center gap-2 text-white font-semibold py-2 px-2 sm:px-4 rounded-full transition transform hover:scale-105 shadow-md" style="background: var(--accent-gradient); box-shadow: 0 4px 14px 0 rgba(var(--accent-rgb), 0.3);"><i data-lucide="plus" class="w-5 h-5"></i><span class="hidden sm:inline">Add Holiday</span></button>
+                    <button id="theme-toggle-btn" class="p-2 rounded-full transition-colors hover:bg-gray-500/10" style="color: var(--text-secondary);"><i data-lucide="sun" class="w-6 h-6" id="theme-icon"></i></button>
+                    <div class="relative">
+                        <button id="notification-btn" class="p-2 rounded-full transition-colors hover:bg-gray-500/10" style="color: var(--text-secondary);"><i data-lucide="bell" class="w-6 h-6"></i></button>
+                        <div id="notification-dot" class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full hidden"></div>
+                        <div id="notification-panel" class="absolute top-full right-0 mt-4 w-80 card p-4 space-y-2 hidden">
+                            <p class="font-semibold">Notifications</p>
+                            <div id="notification-list" class="max-h-80 overflow-y-auto custom-scrollbar"></div>
+                        </div>
+                    </div>
+                    <button id="logout-btn" class="p-2 rounded-full transition-colors hover:bg-red-500/10 text-red-500"><i data-lucide="log-out" class="w-6 h-6"></i></button>
+                </div>
+            </header>
+            
+            <div class="mt-20 sm:mt-0">
+                <div id="dynamic-header-container" class="mb-6 flex items-center gap-4">
+                    <img id="dashboard-admin-avatar" src="" alt="Admin" class="h-16 w-16 rounded-full object-cover hidden">
+                    <div>
+                        <h2 id="dynamic-header" class="text-3xl font-bold"></h2>
+                        <p id="current-date-display" class="text-md mt-1" style="color: var(--text-secondary);"></p>
+                    </div>
+                </div>
+                <h2 id="page-title" class="text-xl font-medium mt-1 mb-6" style="color: var(--text-secondary);"></h2>
+
+                <main class="relative">
+                    <div id="view-dashboard" class="view">
+                        <div class="grid grid-cols-1 gap-6">
+                            <div class="card p-5">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h3 class="font-semibold text-lg">Currently on Holiday</h3>
+                                    <div id="on-leave-view-toggles" class="flex items-center gap-1 p-1 rounded-lg" style="background-color: var(--bg-tertiary);">
+                                        <button class="toggle-view-btn active p-1.5 rounded-md" data-view="expanded"><i data-lucide="layout-grid" class="w-4 h-4"></i></button>
+                                        <button class="toggle-view-btn p-1.5 rounded-md" data-view="condensed"><i data-lucide="list" class="w-4 h-4"></i></button>
+                                    </div>
+                                </div>
+                                <div id="on-approach-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                            </div>
+                            
+                            <div id="stats-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                                <div class="card p-5 flex justify-between items-center cursor-pointer transition-transform hover:scale-105" data-filter-status="On Leave"><div class="flex flex-col"><span class="text-3xl font-bold" id="metric-on-leave">0</span><span class="text-sm font-medium" style="color: var(--text-secondary);">On Leave Today</span></div><div class="p-3 rounded-lg" style="background-color: var(--status-on-leave-bg);"><i data-lucide="plane-takeoff" class="w-6 h-6" style="color: var(--status-on-leave);"></i></div></div>
+                                <div class="card p-5 flex justify-between items-center cursor-pointer transition-transform hover:scale-105" data-filter-status="Upcoming"><div class="flex flex-col"><span class="text-3xl font-bold" id="metric-upcoming">0</span><span class="text-sm font-medium" style="color: var(--text-secondary);">Upcoming Leave</span></div><div class="p-3 rounded-lg" style="background-color: var(--status-upcoming-bg);"><i data-lucide="plane-landing" class="w-6 h-6" style="color: var(--status-upcoming);"></i></div></div>
+                                <div class="card p-5 flex justify-between items-center cursor-pointer transition-transform hover:scale-105" data-filter-status="Pending"><div class="flex flex-col"><span class="text-3xl font-bold" id="metric-pending">0</span><span class="text-sm font-medium" style="color: var(--text-secondary);">Pending Requests</span></div><div class="p-3 rounded-lg" style="background-color: var(--status-pending-bg);"><i data-lucide="mail-question" class="w-6 h-6" style="color: var(--status-pending);"></i></div></div>
+                                <div class="card p-5 flex justify-between items-center cursor-pointer transition-transform hover:scale-105" data-view="employees"><div class="flex flex-col"><span class="text-3xl font-bold" id="metric-employees">0</span><span class="text-sm font-medium" style="color: var(--text-secondary);">Total Employees</span></div><div class="p-3 rounded-lg" style="background-color: var(--status-approved-bg);"><i data-lucide="users" class="w-6 h-6" style="color: var(--status-approved);"></i></div></div>
+                            </div>
+                            
+                            <div class="card p-5">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h3 class="font-semibold text-lg">Upcoming Holidays</h3>
+                                    <button id="view-all-upcoming" class="text-sm font-medium" style="color: var(--accent-color);">View All</button>
+                                </div>
+                                <div id="upcoming-holidays-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <div class="card p-5"><h3 class="font-semibold mb-4 text-lg">Pending Requests</h3><div id="pending-requests-list" class="space-y-3 max-h-96 overflow-y-auto custom-scrollbar"></div></div>
+                                <div class="card p-5 min-h-[320px]"><h3 class="font-semibold mb-4 text-lg">Upcoming Birthdays</h3><div id="upcoming-birthdays-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4"></div></div>
+                                <div class="card p-5 min-h-[320px]"><h3 class="font-semibold mb-4 text-lg">Public Holidays</h3><div id="upcoming-public-holidays-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4"></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="view-all-holidays" class="view hidden">
+                        <div class="card p-5">
+                            <div id="bulk-action-bar" class="hidden mb-4 p-2 rounded-lg flex justify-between items-center" style="background-color: var(--bg-tertiary);">
+                                <span id="bulk-action-count" class="text-sm font-medium"></span>
+                                <div class="space-x-2">
+                                    <button id="bulk-approve-btn" class="py-1 px-3 rounded-full text-xs font-semibold text-white bg-green-500 hover:bg-green-600">Approve</button>
+                                    <button id="bulk-deny-btn" class="py-1 px-3 rounded-full text-xs font-semibold text-white bg-red-500 hover:bg-red-600">Deny</button>
+                                </div>
+                            </div>
+                            <div id="holidays-quick-stats" class="mb-4 text-sm text-center p-3 rounded-lg hidden" style="color: var(--text-secondary); background-color: var(--bg-tertiary);"></div>
+                            <div class="flex flex-wrap gap-4 items-center mb-4 pb-4 border-b" style="border-color: var(--border-primary);">
+                                <div class="w-full sm:w-auto flex-grow relative"><i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"></i><input type="text" id="search-employee" placeholder="Search by employee name..." class="w-full pl-10 pr-3 py-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"></div>
+                                <div class="w-full sm:w-auto"><select id="filter-month" class="w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"></select></div>
+                                <div class="w-full sm:w-auto"><select id="filter-leave-type" class="w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"><option value="all">All Leave Types</option></select></div>
+                                <div class="w-full sm:w-auto"><select id="filter-status" class="w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"><option value="all">All Statuses</option><option>On Leave</option><option>Approved</option><option>Pending</option><option>Denied</option></select></div>
+                                <div class="w-full sm:w-auto"><select id="filter-role" class="w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"><option value="all">All Roles</option><option value="Staff">Staff</option><option value="Agent">Agent</option></select></div>
+                                <button id="clear-filters-btn" class="py-2 px-4 rounded-lg text-sm font-medium" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);">Clear</button>
+                            </div>
+                            <div class="overflow-x-auto hidden sm:block"><table class="min-w-full"><thead style="background-color: var(--bg-tertiary);"><tr>
+                                <th class="px-2 py-3"><input type="checkbox" id="select-all-holidays-checkbox"></th>
+                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider" style="color: var(--text-secondary);">Employee</th> <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider" style="color: var(--text-secondary);">Leave Type</th> <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider" style="color: var(--text-secondary);">Dates</th> <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider" style="color: var(--text-secondary);">Days</th> <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider" style="color: var(--text-secondary);">Status</th> <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider" style="color: var(--text-secondary);">Actions</th>
+                            </tr></thead>
+                            <tbody id="all-holidays-list" class="divide-y" style="border-color: var(--border-primary);"></tbody>
+                            </table></div>
+                            <div id="all-holidays-cards" class="space-y-4 sm:hidden"></div>
+
+                            <div id="pagination-controls" class="mt-6 flex justify-center items-center gap-4">
+                                <button id="prev-page-btn" class="p-2 rounded-full hover:bg-gray-500/10 transition disabled:opacity-50 disabled:cursor-not-allowed"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+                                <span id="page-info" class="text-sm font-medium" style="color: var(--text-secondary);"></span>
+                                <button id="next-page-btn" class="p-2 rounded-full hover:bg-gray-500/10 transition disabled:opacity-50 disabled:cursor-not-allowed"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="view-calendar" class="view hidden">
+                        <div class="card p-2 sm:p-6">
+                            <div class="flex justify-between items-center mb-4"><button id="prev-month-btn" class="p-2 rounded-full hover:bg-gray-500/10 transition"><i data-lucide="chevron-left" class="w-6 h-6"></i></button><h2 id="calendar-month-year" class="text-xl font-semibold"></h2><button id="next-month-btn" class="p-2 rounded-full hover:bg-gray-500/10 transition"><i data-lucide="chevron-right" class="w-6 h-6"></i></button></div>
+                            <div class="grid grid-cols-7 gap-1 text-center font-semibold mb-2 text-xs" style="color: var(--text-secondary);"><div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div></div>
+                            <div id="calendar-grid" class="grid grid-cols-7 gap-1"></div>
+                        </div>
+                    </div>
+
+                    <div id="view-employees" class="view hidden">
+                        <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+                            <div id="employee-role-toggles" class="flex items-center gap-2 p-1 rounded-full" style="background-color: var(--bg-tertiary);">
+                                <button class="toggle-btn active" data-role="all">All</button>
+                                <button class="toggle-btn" data-role="Staff">Staff</button>
+                                <button class="toggle-btn" data-role="Agent">Agents</button>
+                            </div>
+                            <div class="flex items-center gap-4 w-full sm:w-auto">
+                                <div class="relative flex-grow">
+                                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                                    <input type="text" id="search-employees" placeholder="Search by name..." class="w-full pl-10 pr-4 py-2 border rounded-full" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);">
+                                </div>
+                                <button id="add-employee-btn" class="flex items-center gap-2 text-white font-semibold py-2 px-4 rounded-full transition transform hover:scale-105 shadow-md" style="background: var(--accent-gradient); box-shadow: 0 4px 14px 0 rgba(var(--accent-rgb), 0.3);"><i data-lucide="user-plus" class="w-5 h-5"></i><span class="hidden sm:inline">Add Employee</span></button>
+                            </div>
+                        </div>
+                        <div id="employee-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+                    </div>
+                    
+                    <div id="view-settings" class="view hidden relative pb-8">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="card p-6">
+                                <h3 class="text-lg font-semibold mb-4">Admin Profile</h3>
+                                <form id="admin-profile-form" class="space-y-4">
+                                    <div>
+                                        <label for="user-display-name" class="block text-sm font-medium" style="color: var(--text-secondary);">Display Name</label>
+                                        <input type="text" id="user-display-name" class="mt-1 block w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium" style="color: var(--text-secondary);">Profile Picture</label>
+                                        <input type="file" id="user-profile-picture" accept="image/*" class="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-violet-50 file:text-violet-700 hover:file:bg-violet-100">
+                                    </div>
+                                    <button type="submit" class="w-full py-2 px-4 rounded-full text-sm font-medium text-white transition" style="background: var(--accent-gradient);">Save Profile</button>
+                                </form>
+                            </div>
+                            <div class="card p-6">
+                                <h3 class="text-lg font-semibold mb-4">Appearance</h3>
+                                <div class="space-y-4">
+                                    <div class="flex items-center justify-between">
+                                        <span style="color: var(--text-secondary);">Theme</span>
+                                        <div class="flex items-center">
+                                            <label class="theme-switch" for="theme-toggle"><input type="checkbox" id="theme-toggle" /><div class="slider round"></div></label>
+                                            <span class="ml-4 font-medium" id="theme-label">Light</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span style="color: var(--text-secondary);">Accent Color</span>
+                                        <div id="accent-color-picker" class="flex items-center gap-2"></div>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                      <div>
+                                          <label class="block text-sm font-medium mb-2" style="color: var(--text-secondary);">Light Theme Logo</label>
+                                          <input type="file" id="light-logo-upload" accept="image/*" class="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-violet-50 file:text-violet-700 hover:file:bg-violet-100">
+                                      </div>
+                                      <div>
+                                          <label class="block text-sm font-medium mb-2" style="color: var(--text-secondary);">Dark Theme Logo</label>
+                                          <input type="file" id="dark-logo-upload" accept="image/*" class="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-violet-50 file:text-violet-700 hover:file:bg-violet-100">
+                                      </div>
+                                    </div>
+                                </div>
+                            </div>
+                           
+                             <div class="card p-6">
+                                <h3 class="text-lg font-semibold mb-4">Public Form Settings</h3>
+                                <p class="text-sm mb-4" style="color: var(--text-secondary);">Click this button to update the public employee list whenever you add or remove employees.</p>
+                                <button id="sync-public-employees-btn" class="w-full py-2 px-4 rounded-full text-sm font-medium text-white transition disabled:opacity-50" style="background-color: var(--accent-color);">Sync Public Employee List</button>
+                            </div>
+
+                            <div class="card p-6">
+                                <h3 class="text-lg font-semibold mb-4">Public Holidays (UAE)</h3>
+                                <div class="flex flex-col sm:flex-row gap-4">
+                                    <button id="fetch-public-holidays-btn" class="flex-1 py-2 px-4 rounded-full text-sm font-medium text-white transition disabled:opacity-50" style="background-color: var(--accent-color);">Fetch Holidays</button>
+                                    <button id="add-public-holiday-manual-btn" class="flex-1 py-2 px-4 rounded-full text-sm font-medium" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);">Add Manually</button>
+                                    <button id="view-all-public-holidays-btn" class="flex-1 py-2 px-4 rounded-full text-sm font-medium" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);">View All</button>
+                                </div>
+                            </div>
+
+                            <div class="card p-6 md:col-span-2">
+                                <h3 class="text-lg font-semibold mb-4">Data Management</h3>
+                                <p class="text-sm mb-4" style="color: var(--text-secondary);">Import or export your data in CSV format.</p>
+                                <div class="flex flex-col sm:flex-row gap-4">
+                                    <input type="file" id="import-employees-input" class="hidden" accept=".csv">
+                                    <button id="import-employees-btn" class="flex-1 flex items-center justify-center gap-2 bg-gray-600 text-white font-semibold py-2 px-4 rounded-full hover:bg-gray-700 transition"><i data-lucide="upload" class="w-5 h-5"></i>Import Employees</button>
+                                    <button id="export-employees-btn" class="flex-1 flex items-center justify-center gap-2 bg-gray-600 text-white font-semibold py-2 px-4 rounded-full hover:bg-gray-700 transition"><i data-lucide="download" class="w-5 h-5"></i>Export Employees</button>
+                                    <button id="export-holidays-btn" class="flex-1 flex items-center justify-center gap-2 bg-gray-600 text-white font-semibold py-2 px-4 rounded-full hover:bg-gray-700 transition"><i data-lucide="calendar-off" class="w-5 h-5"></i>Export Holidays</button>
+                                </div>
+                            </div>
+                        </div>
+                        <p id="version-number" class="absolute bottom-0 right-0 text-xs" style="color: var(--text-tertiary);">v2.8.9</p>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <!-- Mobile Bottom Navigation -->
+        <nav id="mobile-nav" class="fixed bottom-0 left-0 right-0 h-20 px-2 pb-2 sm:hidden bg-[var(--bg-secondary)] border-t border-[var(--border-primary)] z-40">
+            <ul id="mobile-nav-list" class="flex justify-around items-center h-full">
+                <li><a href="#" id="mobile-nav-dashboard" class="mobile-nav-link"><i data-lucide="layout-dashboard" class="w-6 h-6 mb-1"></i><span class="nav-text">Dashboard</span></a></li>
+                <li><a href="#" id="mobile-nav-all-holidays" class="mobile-nav-link"><i data-lucide="calendar-days" class="w-6 h-6 mb-1"></i><span class="nav-text">Holidays</span></a></li>
+                <li><a href="#" id="mobile-nav-calendar" class="mobile-nav-link"><i data-lucide="calendar" class="w-6 h-6 mb-1"></i><span class="nav-text">Calendar</span></a></li>
+                <li><a href="#" id="mobile-nav-employees" class="mobile-nav-link"><i data-lucide="users" class="w-6 h-6 mb-1"></i><span class="nav-text">Employees</span></a></li>
+                <li><a href="#" id="mobile-nav-settings" class="mobile-nav-link"><i data-lucide="settings" class="w-6 h-6 mb-1"></i><span class="nav-text">Settings</span></a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Modals -->
+    <div id="holiday-modal" class="modal-backdrop"><div class="modal-content p-8 max-w-3xl"><h3 id="holiday-modal-title" class="text-xl font-bold mb-6">Add New Holiday</h3><form id="holiday-form"><input type="hidden" id="holiday-id"><div class="holiday-modal-grid"><div class="employee-selector-panel"><label class="block text-sm font-medium mb-2" style="color: var(--text-secondary);">Who is this for?</label><input type="text" id="employee-search-input" placeholder="Search employees..." class="w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"><div id="employee-selection-list" class="custom-scrollbar"></div><div id="selected-employees-tags-container" class="hidden"><label class="block text-sm font-medium mt-4 mb-2" style="color: var(--text-secondary);">Selected</label><div id="selected-employees-tags"></div></div></div><div class="holiday-details-panel"><h4 class="text-sm font-medium mb-2" style="color: var(--text-secondary);">What are the details?</h4><div><label for="leave-type" class="block text-sm font-medium" style="color: var(--text-secondary);">Leave Type</label><select id="leave-type" class="mt-1 block w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"></select></div><div class="grid grid-cols-2 gap-4"><div><label for="start-date" class="block text-sm font-medium" style="color: var(--text-secondary);">Start Date</label><input type="date" id="start-date" required class="mt-1 block w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"></div><div id="end-date-container"><label for="end-date" class="block text-sm font-medium" style="color: var(--text-secondary);">End Date</label><input type="date" id="end-date" required class="mt-1 block w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"></div></div><span id="date-error" class="text-red-500 text-xs -mt-3 hidden">End date cannot be before start date.</span><div><label for="destination" class="block text-sm font-medium" style="color: var(--text-secondary);">Destination (Optional)</label><input type="text" id="destination" class="mt-1 block w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"></div><div><label for="leave-notes" class="block text-sm font-medium" style="color: var(--text-secondary);">Notes (Optional)</label><textarea id="leave-notes" rows="3" class="mt-1 block w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"></textarea></div><div id="collision-warning" class="hidden mt-2 p-3 text-sm rounded-lg" style="background-color: var(--status-pending-bg); color: var(--status-pending);"><i data-lucide="alert-triangle" class="w-4 h-4 inline-block mr-2"></i><span id="collision-text"></span></div><div class="flex items-center justify-between mt-2"><div><label for="pre-approved-toggle" class="block text-sm font-medium" style="color: var(--text-secondary);">Pre-approved</label><p class="text-xs" style="color: var(--text-tertiary);">Bypass approval and book directly.</p></div><div class="theme-switch-wrapper"><label class="theme-switch" for="pre-approved-toggle"><input type="checkbox" id="pre-approved-toggle" /><div class="slider round"></div></label></div></div></div></div><div class="mt-8 flex justify-end space-x-3"><button type="button" id="cancel-holiday-btn" class="py-2 px-4 rounded-full text-sm font-medium hover:bg-gray-500/10 transition" style="border-color: var(--border-primary);">Cancel</button><button type="submit" class="py-2 px-4 rounded-full text-sm font-medium text-white transition disabled:opacity-50" style="background: var(--accent-gradient); border-color: transparent;">Add Holiday</button></div></form></div></div>
+    
+    <div id="public-request-modal" class="modal-backdrop"><div class="modal-content p-8 max-w-3xl"><h3 class="text-xl font-bold mb-6">Submit Holiday Request</h3><form id="public-request-form"><div class="holiday-modal-grid"><div class="employee-selector-panel"><label class="block text-sm font-medium mb-2" style="color: var(--text-secondary);">What's your name?</label><input type="text" id="public-employee-search-input" placeholder="Search for your name..." class="w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"><div id="public-employee-selection-list" class="custom-scrollbar"></div><div id="public-selected-employee-tag-container" class="hidden"><label class="block text-sm font-medium mt-4 mb-2" style="color: var(--text-secondary);">Selected</label><div id="public-selected-employee-tag"></div></div></div><div class="holiday-details-panel"><h4 class="text-sm font-medium mb-2" style="color: var(--text-secondary);">What are the details?</h4><div><label for="public-leave-type" class="block text-sm font-medium" style="color: var(--text-secondary);">Leave Type</label><select id="public-leave-type" class="mt-1 block w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"></select></div><div class="grid grid-cols-2 gap-4"><div><label for="public-start-date" class="block text-sm font-medium" style="color: var(--text-secondary);">Start Date</label><input type="date" id="public-start-date" required class="mt-1 block w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"></div><div id="public-end-date-container"><label for="public-end-date" class="block text-sm font-medium" style="color: var(--text-secondary);">End Date</label><input type="date" id="public-end-date" required class="mt-1 block w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"></div></div><span id="public-date-error" class="text-red-500 text-xs -mt-3 hidden">End date cannot be before start date.</span><div><label for="public-destination" class="block text-sm font-medium" style="color: var(--text-secondary);">Destination (Optional)</label><input type="text" id="public-destination" class="mt-1 block w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"></div><div><label for="public-leave-notes" class="block text-sm font-medium" style="color: var(--text-secondary);">Notes (Optional)</label><textarea id="public-leave-notes" rows="3" class="mt-1 block w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"></textarea></div></div></div><div class="mt-8 flex justify-end space-x-3"><button type="button" id="cancel-public-request-btn" class="py-2 px-4 rounded-full text-sm font-medium hover:bg-gray-500/10 transition">Cancel</button><button type="submit" class="py-2 px-4 rounded-full text-sm font-medium text-white transition" style="background: var(--accent-gradient);">Submit Request</button></div></form></div></div>
+
+    <div id="employee-modal" class="modal-backdrop"><div class="modal-content p-8"><h3 id="employee-modal-title" class="text-xl font-bold mb-6">Add New Employee</h3><form id="employee-form"><input type="hidden" id="employee-id"><div class="space-y-4"><div><label for="employee-name" class="block text-sm font-medium" style="color: var(--text-secondary);">Employee Name</label><input type="text" id="employee-name" required class="mt-1 block w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"></div><div><label for="employee-role" class="block text-sm font-medium" style="color: var(--text-secondary);">Role</label><select id="employee-role" required class="mt-1 block w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"><option value="Agent">Agent</option><option value="Staff">Staff</option></select></div><div><label for="joining-date" class="block text-sm font-medium" style="color: var(--text-secondary);">Joining Date</label><input type="date" id="joining-date" required class="mt-1 block w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"></div><div><label for="dob" class="block text-sm font-medium" style="color: var(--text-secondary);">Date of Birth</label><input type="date" id="dob" required class="mt-1 block w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"></div><div><label for="allowance" class="block text-sm font-medium" style="color: var(--text-secondary);">Annual Allowance (days)</label><input type="number" id="allowance" required class="mt-1 block w-full p-2 border rounded-lg" min="0" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"></div><div><label class="block text-sm font-medium" style="color: var(--text-secondary);">Profile Picture</label><input type="file" id="employee-picture" accept="image/png, image/jpeg" class="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-violet-50 file:text-violet-700 hover:file:bg-violet-100"></div></div><div class="mt-8 flex justify-end space-x-3"><button type="button" id="cancel-employee-btn" class="py-2 px-4 rounded-full text-sm font-medium hover:bg-gray-500/10 transition" style="border-color: var(--border-primary);">Cancel</button><button type="submit" class="py-2 px-4 rounded-full text-sm font-medium text-white transition" style="background: var(--accent-gradient);">Save Employee</button></div></form></div></div>
+    
+    <div id="employee-details-modal" class="modal-backdrop"><div class="modal-content p-8 max-w-3xl overflow-y-auto max-h-[90vh] custom-scrollbar"><div id="employee-details-content"></div><div class="mt-8 flex justify-end space-x-3"><button type="button" id="add-leave-for-employee-btn" class="py-2 px-4 rounded-full text-sm font-medium text-white" style="background: var(--accent-gradient);">Add Leave</button><button type="button" id="close-employee-details-btn" class="py-2 px-4 rounded-full text-sm font-medium hover:bg-gray-500/10 transition">Close</button></div></div></div>
+
+    <div id="confirm-modal" class="modal-backdrop"><div class="modal-content p-8"><h3 class="text-xl font-bold mb-4">Are you sure?</h3><p id="confirm-modal-text" style="color: var(--text-secondary);">This action cannot be undone.</p><div class="mt-8 flex justify-end space-x-3"><button id="confirm-cancel-btn" class="py-2 px-4 rounded-full text-sm font-medium hover:bg-gray-500/10 transition">Cancel</button><button id="confirm-delete-btn" class="py-2 px-4 rounded-full text-sm font-medium text-white bg-red-600 hover:bg-red-700 transition">Confirm</button></div></div></div>
+    
+    <div id="public-holiday-modal" class="modal-backdrop"><div class="modal-content p-8"><h3 id="public-holiday-modal-title" class="text-xl font-bold mb-6">Add Public Holiday</h3><form id="public-holiday-form"><input type="hidden" id="public-holiday-id"><div class="space-y-4"><div><label for="public-holiday-name" class="block text-sm font-medium" style="color: var(--text-secondary);">Holiday Name</label><input type="text" id="public-holiday-name" required class="mt-1 block w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"></div><div><label for="public-holiday-date" class="block text-sm font-medium" style="color: var(--text-secondary);">Date</label><input type="date" id="public-holiday-date" required class="mt-1 block w-full p-2 border rounded-lg" style="background-color: var(--bg-tertiary); border-color: var(--border-primary);"></div></div><div class="mt-8 flex justify-end space-x-3"><button type="button" id="cancel-public-holiday-btn" class="py-2 px-4 rounded-full text-sm font-medium hover:bg-gray-500/10 transition">Cancel</button><button type="submit" class="py-2 px-4 rounded-full text-sm font-medium text-white" style="background: var(--accent-gradient);">Save Holiday</button></div></form></div></div>
+
+    <div id="all-public-holidays-modal" class="modal-backdrop"><div class="modal-content p-8 max-w-lg"><h3 class="text-xl font-bold mb-6">All Public Holidays</h3><div id="all-public-holidays-list" class="space-y-3 max-h-96 overflow-y-auto custom-scrollbar"></div><div class="mt-8 flex justify-end"><button type="button" id="close-all-public-holidays-btn" class="py-2 px-4 rounded-full text-sm font-medium hover:bg-gray-500/10 transition">Close</button></div></div></div>
+    
+    <div id="calendar-day-modal" class="modal-backdrop"><div class="modal-content p-8 max-w-md"><h3 id="calendar-day-modal-title" class="text-xl font-bold mb-6"></h3><div id="calendar-day-modal-content" class="space-y-3"></div><div class="mt-8 flex justify-end"><button type="button" id="close-calendar-day-modal-btn" class="py-2 px-4 rounded-full text-sm font-medium hover:bg-gray-500/10 transition">Close</button></div></div></div>
+    
+    <div id="notes-modal" class="modal-backdrop"><div class="modal-content p-8 max-w-md"><h3 class="text-xl font-bold mb-4">Leave Notes</h3><p id="notes-modal-content" class="text-sm" style="color: var(--text-secondary); white-space: pre-wrap;"></p><div class="mt-8 flex justify-end"><button id="close-notes-modal-btn" class="py-2 px-4 rounded-full text-sm font-medium hover:bg-gray-500/10 transition">Close</button></div></div></div>
+
+    <div id="import-modal" class="modal-backdrop"><div class="modal-content p-8"><h3 class="text-xl font-bold mb-6">Import Results</h3><div id="import-results" class="space-y-2"></div><div class="mt-8 flex justify-end"><button id="close-import-modal-btn" class="py-2 px-4 rounded-full text-sm font-medium hover:bg-gray-500/10 transition">Close</button></div></div></div>
+
+    <div id="changelog-modal" class="modal-backdrop"><div class="modal-content p-8 max-w-2xl"><h3 class="text-xl font-bold mb-2">Welcome to v2.8.9!</h3><p class="text-sm mb-6" style="color: var(--text-secondary);">Here's what's new in this version:</p><ul class="space-y-4 text-sm list-disc pl-5"><li><strong>Login Page Overhaul:</strong> The login screen has been redesigned for a cleaner, more intuitive two-panel layout.</li><li><strong>Dashboard UI Refresh:</strong> The main dashboard greeting now features a larger admin profile picture for a more personalized feel.</li><li><strong>Bug Fixes:</strong> Squashed bugs related to the notes modal not opening and the employee role filters not working correctly.</li><li><strong>Minor Enhancements:</strong> Added subtle hover effects and a loading indicator for a smoother user experience.</li></ul><div class="mt-8 flex justify-end"><button id="close-changelog-btn" class="py-2 px-4 rounded-full text-sm font-medium text-white" style="background: var(--accent-gradient);">Got it!</button></div></div></div>
+    
+    <div id="toast-notification">
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- Link to the main application script -->
+    <script type="module" src="script.js" defer></script>
+</body>
+</html>
+
